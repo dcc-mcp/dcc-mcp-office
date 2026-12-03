@@ -1,7 +1,7 @@
 # Office Host distribution and discovery
 
-Versioned GitHub Releases are the durable binary distribution channel. Each
-release publishes:
+Versioned GitHub Releases are the durable binary distribution channel. The
+v0.2.4 release publishes:
 
 - `dcc-office-host.exe`, plus PowerPoint, Word, and Excel alias executables;
 - `dcc-mcp-office-mcp-server.exe`, the reference stdio MCP entry point;
@@ -15,10 +15,10 @@ The binaries are not Authenticode-signed. Verify both the SHA-256 digest and
 GitHub attestation before installing them:
 
 ```powershell
-gh release download v0.2.2 --repo dcc-mcp/dcc-mcp-office --pattern "dcc-mcp-office-host-0.2.2-win-x64.zip" --pattern SHA256SUMS
-gh attestation verify dcc-mcp-office-host-0.2.2-win-x64.zip --repo dcc-mcp/dcc-mcp-office
-$expected = (Select-String -LiteralPath SHA256SUMS -Pattern "  dcc-mcp-office-host-0.2.2-win-x64.zip$").Line.Split("  ")[0]
-$actual = (Get-FileHash -Algorithm SHA256 -LiteralPath dcc-mcp-office-host-0.2.2-win-x64.zip).Hash.ToLowerInvariant()
+gh release download v0.2.4 --repo dcc-mcp/dcc-mcp-office --pattern "dcc-mcp-office-host-0.2.4-win-x64.zip" --pattern SHA256SUMS
+gh attestation verify dcc-mcp-office-host-0.2.4-win-x64.zip --repo dcc-mcp/dcc-mcp-office
+$expected = (Select-String -LiteralPath SHA256SUMS -Pattern "  dcc-mcp-office-host-0.2.4-win-x64.zip$").Line.Split("  ")[0]
+$actual = (Get-FileHash -Algorithm SHA256 -LiteralPath dcc-mcp-office-host-0.2.4-win-x64.zip).Hash.ToLowerInvariant()
 if ($actual -ne $expected) { throw "SHA-256 verification failed" }
 ```
 
@@ -92,7 +92,7 @@ Rust crates use the release's immutable Git tag as their source distribution
 channel. Pin the tag explicitly instead of tracking a branch:
 
 ```toml
-dcc-mcp-office-client = { git = "https://github.com/dcc-mcp/dcc-mcp-office", tag = "v0.2.2" }
+dcc-mcp-office-client = { git = "https://github.com/dcc-mcp/dcc-mcp-office", tag = "v0.2.4" }
 ```
 
 The other package names follow the same `dcc-mcp-office-*` names listed in the
