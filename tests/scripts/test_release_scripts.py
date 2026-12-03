@@ -24,14 +24,13 @@ def load_script(name: str):
 class SourceDistributionTests(unittest.TestCase):
     def test_distribution_documents_immutable_tag_dependencies(self):
         documentation = (ROOT / "docs" / "distribution.md").read_text(encoding="utf-8")
-        dependency = (
-            'dcc-mcp-office-client = { git = '
-            '"https://github.com/dcc-mcp/dcc-mcp-office", tag = "v0.2.2" }'
-        )
-        self.assertIn(
-            dependency,
+        dependency = re.search(
+            r'dcc-mcp-office-client = \{ git = "https://github\.com/dcc-mcp/dcc-mcp-office", '
+            r'tag = "v(\d+\.\d+\.\d+)" \}',
             documentation,
         )
+        self.assertIsNotNone(dependency)
+        self.assertIn(f"dcc-mcp-office-host-{dependency.group(1)}-win-x64.zip", documentation)
         self.assertIn("Release tags are treated as immutable", documentation)
 
 
