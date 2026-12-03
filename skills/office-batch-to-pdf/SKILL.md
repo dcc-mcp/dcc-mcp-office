@@ -1,8 +1,8 @@
 ---
 name: office-batch-to-pdf
-description: "Batch-convert PPTX/DOCX/XLSX to high-fidelity PDF. Local files render through the Office COM sidecar (native export); OneDrive/SharePoint files convert through Microsoft Graph. Open XML performs preflight only — it never claims to render PDF."
+description: "Batch-convert local PPTX/DOCX/XLSX files to high-fidelity PDF through the Office COM sidecar. Graph conversion is planned, not implemented. Open XML performs preflight only — it never claims to render PDF."
 license: "MIT"
-compatibility: "Windows, Office 2019+ / Microsoft 365; Graph scenarios need tenant auth"
+compatibility: "Windows, Office 2019+ / Microsoft 365; Graph connector is not implemented"
 metadata:
   dcc-mcp:
     dcc: office
@@ -34,9 +34,9 @@ artifact report (proposal §15.1).
 ## Planning steps
 
 1. Resolve inputs → inspect formats (Open XML preflight).
-2. Select backend per file: local + high fidelity → COM native export;
-   OneDrive/SharePoint → Graph conversion; unsupported → explicit error,
-   never a silent low-fidelity substitute.
+2. Select backend per file: local + high fidelity → COM native export.
+   Graph conversion for OneDrive/SharePoint is planned but unavailable;
+   unsupported requests need an explicit error, never a silent substitute.
 3. Submit as one Job (`office.batch.convert`); the immediate result has
    `backend: "job"`, `job_id`, and `phase`. Poll `office.job.get` until a
    terminal phase and read the command result from its `result` field.
@@ -44,8 +44,9 @@ artifact report (proposal §15.1).
 
 ## Provider choice
 
-Local files: `desktop_com`. Cloud files: `graph`. Open XML is preflight
-only. Unsupported formats return `OFFICE_CAPABILITY_UNSUPPORTED` with a reason.
+Local files: `desktop_com`. The `graph` connector is a placeholder and does
+not currently convert cloud files. Open XML is preflight only. Unsupported
+formats return `OFFICE_CAPABILITY_UNSUPPORTED` with a reason.
 
 ## Safety confirmation
 
