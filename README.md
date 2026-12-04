@@ -23,6 +23,49 @@ These status vocabularies describe different dimensions. See the
 [delivery vocabulary crosswalk](./docs/README.md#delivery-vocabulary) before
 comparing proposal phases, repository milestones, or tool priorities.
 
+## Install and enable
+
+Install the official [`dccmcp` CLI](https://github.com/dcc-mcp/dcc-mcp-cli),
+which is the standard control plane for DCC-MCP adapters, skills and host
+connections. The legacy `dcc-mcp-cli` executable name remains available only
+as a compatibility alias.
+
+```bash
+# Linux and macOS
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+sh ./install-cli.sh
+```
+
+```powershell
+# Windows
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+& .\install-cli.ps1
+```
+
+Verify the CLI and discover the local gateway before enabling this repository's
+skills or an application adapter:
+
+```bash
+dccmcp --version
+dccmcp doctor
+dccmcp list
+```
+
+For a local checkout, build the Host with `vx run build` and set
+`DCC_OFFICE_HOST_EXE` to the built `office-host` executable. Use the CLI to
+inspect the gateway and discover installable skills:
+
+```bash
+dccmcp marketplace list
+dccmcp marketplace search --query office --limit 20
+```
+
+The Rust crates and C# Host remain source-level components of this repository;
+`dccmcp` does not install them as a Python package. Install a skill package only
+after inspecting it with `dccmcp marketplace inspect <package_name>`, then
+reload the target host with `dccmcp reload-skills --dcc-type <dcc>`. See
+[`docs/operations.md`](./docs/operations.md) for host configuration.
+
 ## Executable showcase gallery
 
 ![dcc-mcp-office turns governed structured inputs into editable PowerPoint, Word and Excel artifacts plus verified PDF evidence](./docs/images/office-suite-showcase.webp)

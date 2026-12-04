@@ -18,6 +18,45 @@ Office 通用 Skill Pack。应用专属适配层放在薄的兄弟仓库中（�
 | dcc-mcp-excel | 计算、表格、图表、Graph Workbook | 方案 Phase 2；外部适配器 |
 | dcc-mcp-outlook | 草稿、日历 | 规划中的方案 Phase 3；外部适配器 |
 
+## 安装与启用
+
+请通过官方 [`dccmcp` CLI](https://github.com/dcc-mcp/dcc-mcp-cli) 安装和启用
+DCC-MCP：它是管理适配器、Skill 与宿主连接的标准控制面。旧名称
+`dcc-mcp-cli` 仅作为兼容别名保留。
+
+```bash
+# Linux 和 macOS
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+sh ./install-cli.sh
+```
+
+```powershell
+# Windows
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+& .\install-cli.ps1
+```
+
+安装后确认 CLI 与本地网关可用，再启用本仓库的 Skill 或应用适配器：
+
+```bash
+dccmcp --version
+dccmcp doctor
+dccmcp list
+```
+
+本地源码使用时，先执行 `vx run build` 构建 Host，将 `DCC_OFFICE_HOST_EXE`
+指向生成的 `office-host` 可执行文件，再通过 CLI 查看网关与可安装的 Skill：
+
+```bash
+dccmcp marketplace list
+dccmcp marketplace search --query office --limit 20
+```
+
+Rust crate 与 C# Host 仍是本仓库的源码组件，不作为 Python 包由 `dccmcp` 安装；
+安装前先用 `dccmcp marketplace inspect <package_name>` 检查目标包，再用
+`dccmcp reload-skills --dcc-type <dcc>` 刷新宿主 Skill 列表；宿主配置详见
+[`docs/operations.md`](./docs/operations.md)。
+
 ## 可执行 Showcase 展廊
 
 ![dcc-mcp-office 将受治理的结构化输入转换为可编辑的 PowerPoint、Word、Excel 与经过验证的 PDF 证据](./docs/images/office-suite-showcase.webp)
