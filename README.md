@@ -53,22 +53,41 @@ daemon, brought up and watched by each DCC backend's Runtime Supervisor); see
 the [gateway guide](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/docs/guide/gateway.md)
 for startup and registration.
 
-For a local checkout, build the Host with `vx run build` and set
-`DCC_OFFICE_HOST_EXE` to the built executable,
-`dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe`.
-Setting this variable only points the client at the binary; it does not start
-or register a gateway. Use the CLI to discover installable skills:
+For a local checkout, build the Host with `vx run build`, then resolve the
+built executable to an **absolute** path before assigning it. The client's
+locator checks `DCC_OFFICE_HOST_EXE` with `is_file()` against the process
+working directory, so a relative path fails closed once the server starts
+outside the checkout:
 
-```bash
-dccmcp marketplace list
-dccmcp marketplace search --query office --limit 20
+```powershell
+$env:DCC_OFFICE_HOST_EXE = (Resolve-Path "dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe").Path
 ```
 
-The Rust crates and C# Host remain source-level components of this repository;
-`dccmcp` does not install them as a Python package. Inspect a package with
-`dccmcp marketplace inspect <package_name>` first, then install it with
-`dccmcp marketplace install <package_name> --dcc <dcc>`, and finally reload the
-target host with `dccmcp reload-skills --dcc-type <dcc>`. See
+Setting this variable only points the client at the binary; it does not start
+or register a gateway.
+
+The Rust crates, C# Host and Office skills are source-level components of this
+repository, not packages that `dccmcp` installs from the marketplace. The
+official marketplace catalog currently has no Office entry and no `office`
+target, so `dccmcp marketplace search --query office` yields no installable
+package. Enable Office capabilities by installing the matching application
+adapter, which bundles the base skills (also available for `word` and `excel`):
+
+```bash
+dccmcp dcc-types                          # powerpoint / word / excel are catalog-installable
+dccmcp install --dcc-type powerpoint      # review the plan; add -x to execute with consent
+dccmcp lint skills --warnings-as-errors   # validate this checkout's local SKILL.md packages
+```
+
+Once the adapter host is live and registered, refresh its skill list:
+
+```bash
+dccmcp reload-skills --dcc-type powerpoint
+```
+
+The marketplace is for optional community extensions only. When a real Office
+package is published, confirm its exact name with `dccmcp marketplace search --dcc powerpoint`, then `dccmcp marketplace inspect <package_name>` and
+`dccmcp marketplace install <package_name> --dcc powerpoint`. See
 [`docs/operations.md`](./docs/operations.md) for host configuration.
 
 ## Executable showcase gallery

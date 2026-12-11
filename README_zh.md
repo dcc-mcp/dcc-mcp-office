@@ -44,20 +44,38 @@ Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scr
 Runtime Supervisor 拉起并守护），启动与注册细节见
 [网关指南](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/docs/guide/gateway.md)。
 
-本地源码使用时，先执行 `vx run build` 构建 Host，将 `DCC_OFFICE_HOST_EXE`
-指向生成的可执行文件
-`dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe`。
-该变量只让客户端定位二进制，不会启动或注册网关。再通过 CLI 发现可安装的 Skill：
+本地源码使用时，先执行 `vx run build` 构建 Host，再把生成的可执行文件解析为
+**绝对路径**后赋给 `DCC_OFFICE_HOST_EXE`。客户端定位器会用 `is_file()` 按进程
+工作目录校验该变量；一旦服务在仓库根目录之外启动，相对路径会直接失败：
 
-```bash
-dccmcp marketplace list
-dccmcp marketplace search --query office --limit 20
+```powershell
+$env:DCC_OFFICE_HOST_EXE = (Resolve-Path "dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe").Path
 ```
 
-Rust crate 与 C# Host 仍是本仓库的源码组件，不作为 Python 包由 `dccmcp` 安装。
-先用 `dccmcp marketplace inspect <package_name>` 检查目标包，再用
-`dccmcp marketplace install <package_name> --dcc <dcc>` 安装，最后用
-`dccmcp reload-skills --dcc-type <dcc>` 刷新宿主 Skill 列表；宿主配置详见
+该变量只让客户端定位二进制，不会启动或注册网关。
+
+Rust crate、C# Host 与 Office Skill 都是本仓库的源码组件，并不是 `dccmcp`
+从 marketplace 安装的包。官方 marketplace 目录当前没有 Office 条目，也没有
+`office` 目标，因此 `dccmcp marketplace search --query office` 找不到可安装的包。
+请通过安装对应的应用适配器来启用 Office 能力，基础 Skill 随适配器一起提供
+（`word`、`excel` 同理）：
+
+```bash
+dccmcp dcc-types                          # powerpoint / word / excel 可从目录安装
+dccmcp install --dcc-type powerpoint      # 先审阅安装计划，确认后加 -x 执行
+dccmcp lint skills --warnings-as-errors   # 校验本仓库本地 SKILL.md 包
+```
+
+适配器宿主启动并注册后，刷新其 Skill 列表：
+
+```bash
+dccmcp reload-skills --dcc-type powerpoint
+```
+
+marketplace 仅用于可选的社区扩展。当上游发布真正的 Office 包后，先用
+`dccmcp marketplace search --dcc powerpoint` 确认确切包名，再执行
+`dccmcp marketplace inspect <package_name>` 与
+`dccmcp marketplace install <package_name> --dcc powerpoint`。宿主配置详见
 [`docs/operations.md`](./docs/operations.md)。
 
 ## 可执行 Showcase 展廊
