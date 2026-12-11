@@ -36,24 +36,27 @@ Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scr
 & .\install-cli.ps1
 ```
 
-安装后确认 CLI 与本地网关可用，再启用本仓库的 Skill 或应用适配器：
-
-```bash
-dccmcp --version
-dccmcp doctor
-dccmcp list
-```
+安装后用 `dccmcp --version` 确认 CLI 安装，用 `dccmcp doctor` 检查本地就绪状态。
+`dccmcp doctor` 只报告网关与实例状态，不会启动服务，因此在全新安装后即可运行。
+`dccmcp list` 是实时清单命令：它会在需要时自动启动回环网关，但只显示已由外部
+运行时启动并注册的实例；Skill 发现本身不会启动任何 Office 进程。网关生命周期
+由 DCC-MCP 运行时负责（机器级 `dcc-mcp-server gateway` daemon，由各 DCC 后端的
+Runtime Supervisor 拉起并守护），启动与注册细节见
+[网关指南](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/docs/guide/gateway.md)。
 
 本地源码使用时，先执行 `vx run build` 构建 Host，将 `DCC_OFFICE_HOST_EXE`
-指向生成的 `office-host` 可执行文件，再通过 CLI 查看网关与可安装的 Skill：
+指向生成的可执行文件
+`dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe`。
+该变量只让客户端定位二进制，不会启动或注册网关。再通过 CLI 发现可安装的 Skill：
 
 ```bash
 dccmcp marketplace list
 dccmcp marketplace search --query office --limit 20
 ```
 
-Rust crate 与 C# Host 仍是本仓库的源码组件，不作为 Python 包由 `dccmcp` 安装；
-安装前先用 `dccmcp marketplace inspect <package_name>` 检查目标包，再用
+Rust crate 与 C# Host 仍是本仓库的源码组件，不作为 Python 包由 `dccmcp` 安装。
+先用 `dccmcp marketplace inspect <package_name>` 检查目标包，再用
+`dccmcp marketplace install <package_name> --dcc <dcc>` 安装，最后用
 `dccmcp reload-skills --dcc-type <dcc>` 刷新宿主 Skill 列表；宿主配置详见
 [`docs/operations.md`](./docs/operations.md)。
 

@@ -42,18 +42,22 @@ Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scr
 & .\install-cli.ps1
 ```
 
-Verify the CLI and discover the local gateway before enabling this repository's
-skills or an application adapter:
-
-```bash
-dccmcp --version
-dccmcp doctor
-dccmcp list
-```
+Verify the CLI installation with `dccmcp --version` and check local readiness
+with `dccmcp doctor`. `dccmcp doctor` reports gateway and instance status
+without starting services, so it works on a fresh installation. `dccmcp list`
+is a live inventory command: it auto-starts a loopback gateway when needed, but
+only lists instances that an external runtime has already started and
+registered. Discovery never launches an Office process. The gateway lifecycle
+owner is the DCC-MCP runtime (the machine-wide `dcc-mcp-server gateway`
+daemon, brought up and watched by each DCC backend's Runtime Supervisor); see
+the [gateway guide](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/docs/guide/gateway.md)
+for startup and registration.
 
 For a local checkout, build the Host with `vx run build` and set
-`DCC_OFFICE_HOST_EXE` to the built `office-host` executable. Use the CLI to
-inspect the gateway and discover installable skills:
+`DCC_OFFICE_HOST_EXE` to the built executable,
+`dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe`.
+Setting this variable only points the client at the binary; it does not start
+or register a gateway. Use the CLI to discover installable skills:
 
 ```bash
 dccmcp marketplace list
@@ -61,9 +65,10 @@ dccmcp marketplace search --query office --limit 20
 ```
 
 The Rust crates and C# Host remain source-level components of this repository;
-`dccmcp` does not install them as a Python package. Install a skill package only
-after inspecting it with `dccmcp marketplace inspect <package_name>`, then
-reload the target host with `dccmcp reload-skills --dcc-type <dcc>`. See
+`dccmcp` does not install them as a Python package. Inspect a package with
+`dccmcp marketplace inspect <package_name>` first, then install it with
+`dccmcp marketplace install <package_name> --dcc <dcc>`, and finally reload the
+target host with `dccmcp reload-skills --dcc-type <dcc>`. See
 [`docs/operations.md`](./docs/operations.md) for host configuration.
 
 ## Executable showcase gallery
