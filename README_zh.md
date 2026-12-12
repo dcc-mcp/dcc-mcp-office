@@ -59,6 +59,11 @@ Rust 客户端读取 `DCC_OFFICE_HOST_EXE`；PowerPoint 适配器内置的 Pytho
 读取 `DCC_OFFICE_HOST_EXE`。请把两者设为同一个绝对路径，使本地构建的 Host
 在两条链路上都能被找到。设置这些变量只让客户端定位二进制，不会启动或注册网关。
 
+进程只在启动时继承环境变量。请在上面的赋值之后，从**同一个 PowerShell 会话**
+启动或重启适配器（或在适配器的启动环境中先设好这两个变量再启动）。已经运行的
+适配器，以及从其它 shell 启动的适配器，都看不到这些值，可能回退到 `lib`/`PATH`
+或报 `OFFICE_HOST_NOT_FOUND`。
+
 Rust crate、C# Host 与 Office Skill 都是本仓库的源码组件，并不是 `dccmcp`
 从 marketplace 安装的包。官方 marketplace 目录当前没有 Office 条目，也没有
 `office` 目标，因此 `dccmcp marketplace search --query office` 找不到可安装的包。

@@ -72,6 +72,13 @@ same absolute path so a locally built Host is found in either flow. Setting
 these variables only points the clients at the binary; it does not start or
 register a gateway.
 
+A process inherits environment variables only at startup. Start or restart the
+adapter from this same PowerShell session after the assignments above (or set
+both variables in the adapter's launch environment before starting it). An
+adapter that is already running, or one started from another shell, will not
+see these values and may fall back to `lib`/`PATH` or fail with
+`OFFICE_HOST_NOT_FOUND`.
+
 The Rust crates, C# Host and Office skills are source-level components of this
 repository, not packages that `dccmcp` installs from the marketplace. The
 official marketplace catalog currently has no Office entry and no `office`
