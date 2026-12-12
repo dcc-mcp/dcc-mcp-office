@@ -79,7 +79,15 @@ dccmcp install --dcc-type powerpoint      # 先审阅安装计划，确认后加
 dccmcp lint skills --warnings-as-errors   # 校验本仓库本地 SKILL.md 包
 ```
 
-适配器宿主启动并注册后，刷新其 Skill 列表：
+在同一个 PowerShell 会话中启动已安装的适配器，使其继承上面设置的 Host 变量。
+启动器会把自带的 Skill 包与 Python 运行时挂载到官方 `dcc-mcp-server`，由后者
+注册 `powerpoint` 实例；使用工具期间请保持该进程运行：
+
+```powershell
+dcc-mcp-powerpoint serve
+```
+
+适配器启动并注册后，刷新其 Skill 列表：
 
 ```bash
 dccmcp reload-skills --dcc-type powerpoint

@@ -96,7 +96,16 @@ dccmcp install --dcc-type powerpoint      # review the plan; add -x to execute w
 dccmcp lint skills --warnings-as-errors   # validate this checkout's local SKILL.md packages
 ```
 
-Once the adapter host is live and registered, refresh its skill list:
+Start the installed adapter from this same PowerShell session so it inherits
+the Host variables above. The launcher binds its bundled skill packs and Python
+runtime to the official `dcc-mcp-server`, which registers the `powerpoint`
+instance; keep the process running while tools are in use:
+
+```powershell
+dcc-mcp-powerpoint serve
+```
+
+Once the adapter is live and registered, refresh its skill list:
 
 ```bash
 dccmcp reload-skills --dcc-type powerpoint
