@@ -60,18 +60,28 @@ working directory, so a relative path fails closed once the server starts
 outside the checkout:
 
 ```powershell
-$env:DCC_OFFICE_HOST_EXE = (Resolve-Path "dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe").Path
+$resolvedHost = (Resolve-Path "dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe").Path
+$env:DCC_OFFICE_HOST_EXE = $resolvedHost   # Rust office-client locator
+$env:DCC_OFFICE_HOST = $resolvedHost       # Python adapter client locator
 ```
 
-Setting this variable only points the client at the binary; it does not start
-or register a gateway.
+The Rust client reads `DCC_OFFICE_HOST_EXE`. The Python client shipped in the
+PowerPoint adapter reads `DCC_OFFICE_HOST`, then the executable's `lib`
+directory, then `PATH`; it does not read `DCC_OFFICE_HOST_EXE`. Set both to the
+same absolute path so a locally built Host is found in either flow. Setting
+these variables only points the clients at the binary; it does not start or
+register a gateway.
 
 The Rust crates, C# Host and Office skills are source-level components of this
 repository, not packages that `dccmcp` installs from the marketplace. The
 official marketplace catalog currently has no Office entry and no `office`
 target, so `dccmcp marketplace search --query office` yields no installable
-package. Enable Office capabilities by installing the matching application
-adapter, which bundles the base skills (also available for `word` and `excel`):
+package. The `office-batch-to-pdf`, `office-global-text-replace` and
+`office-generate-production-dashboard` skills live in this repository's
+[`skills/`](./skills/README.md) directory, not in the adapter package. Enable
+Office capabilities by installing the matching application adapter (a
+catalog-installable adapter such as `powerpoint` ships its own `powerpoint-*`
+skill packs):
 
 ```bash
 dccmcp dcc-types                          # powerpoint / word / excel are catalog-installable

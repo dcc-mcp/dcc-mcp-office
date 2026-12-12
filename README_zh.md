@@ -49,16 +49,24 @@ Runtime Supervisor 拉起并守护），启动与注册细节见
 工作目录校验该变量；一旦服务在仓库根目录之外启动，相对路径会直接失败：
 
 ```powershell
-$env:DCC_OFFICE_HOST_EXE = (Resolve-Path "dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe").Path
+$resolvedHost = (Resolve-Path "dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe").Path
+$env:DCC_OFFICE_HOST_EXE = $resolvedHost   # Rust 客户端定位器
+$env:DCC_OFFICE_HOST = $resolvedHost       # Python 适配器客户端定位器
 ```
 
-该变量只让客户端定位二进制，不会启动或注册网关。
+Rust 客户端读取 `DCC_OFFICE_HOST_EXE`；PowerPoint 适配器内置的 Python 客户端
+读取 `DCC_OFFICE_HOST`，之后才回退到可执行文件的 `lib` 目录与 `PATH`，它并不
+读取 `DCC_OFFICE_HOST_EXE`。请把两者设为同一个绝对路径，使本地构建的 Host
+在两条链路上都能被找到。设置这些变量只让客户端定位二进制，不会启动或注册网关。
 
 Rust crate、C# Host 与 Office Skill 都是本仓库的源码组件，并不是 `dccmcp`
 从 marketplace 安装的包。官方 marketplace 目录当前没有 Office 条目，也没有
 `office` 目标，因此 `dccmcp marketplace search --query office` 找不到可安装的包。
-请通过安装对应的应用适配器来启用 Office 能力，基础 Skill 随适配器一起提供
-（`word`、`excel` 同理）：
+`office-batch-to-pdf`、`office-global-text-replace` 与
+`office-generate-production-dashboard` 这些 Skill 位于本仓库的
+[`skills/`](./skills/README.md) 目录，并不在适配器包内。请通过安装对应的应用
+适配器来启用 Office 能力（可从目录安装的 `powerpoint` 适配器只附带它自己的
+`powerpoint-*` Skill 包）：
 
 ```bash
 dccmcp dcc-types                          # powerpoint / word / excel 可从目录安装
