@@ -308,7 +308,7 @@ public static class PptxWriter
         switch (layout)
         {
             case "title_cover":
-                TitleCover(shapes, title, deckTitle, logoRelId, blocks, images, imageRelIds);
+                TitleCover(shapes, title, deckTitle, logoRelId, blocks, images, imageRelIds, template.HasCustomLogo);
                 break;
             case "section_cover":
                 SectionCover(shapes, title, blocks);
@@ -342,7 +342,7 @@ public static class PptxWriter
                 ImageGrid(shapes, images, imageRelIds);
                 break;
             case "closing":
-                Closing(shapes, title, blocks, logoRelId);
+                Closing(shapes, title, blocks, logoRelId, template.HasCustomLogo);
                 break;
             case "bullets":
             default:
@@ -377,7 +377,8 @@ public static class PptxWriter
         string? logoRelId,
         JsonElement blocks,
         JsonElement images,
-        Dictionary<string, string> imageRelIds)
+        Dictionary<string, string> imageRelIds,
+        bool customLogo)
     {
         string? hero = FirstImageUri(images);
         if (hero is not null && imageRelIds.TryGetValue(hero, out string? heroRelId))
@@ -394,7 +395,7 @@ public static class PptxWriter
         shapes.Add(Rect(10, Emu(0.78), Emu(1.15), Emu(0.1), Emu(4.95), C_ACCENT));
         if (logoRelId is not null)
         {
-            shapes.Add(Pic(11, logoRelId, Emu(1.0), Emu(0.62), Emu(0.8), Emu(0.45), "DCC-MCP logo"));
+            shapes.Add(Pic(11, logoRelId, Emu(1.0), Emu(0.62), Emu(0.8), Emu(0.45), "DCC-MCP logo", fitFamilyLogo: !customLogo));
         }
         shapes.Add(TextBox(12, Emu(1.02), Emu(1.42), Emu(4.85), Emu(0.38), "GOVERNED OFFICE AUTOMATION", 12, C_ACCENT, true));
         shapes.Add(TextBox(13, Emu(1.0), Emu(2.0), Emu(4.95), Emu(2.18), title, 50, C_TEXT, true, displayFont: true));
@@ -479,7 +480,8 @@ public static class PptxWriter
             var items = texts[col];
             string color = col == 0 ? C_ACCENT : C_ACCENT_2;
             var head = RoundRect(200 + col * 20, Emu(left), Emu(1.78), Emu(5.6), Emu(0.62), color, 0.16);
-            FillShapeText(head, items.Count > 0 ? items[0] : "", 16, C_TEXT, true, "l");
+            string ink = col == 0 ? C_ON_ACCENT : C_ON_ACCENT_2;
+            FillShapeText(head, items.Count > 0 ? items[0] : "", 16, ink, true, "l");
             shapes.Add(head);
             var body = RoundRect(201 + col * 20, Emu(left), Emu(2.52), Emu(5.6), Emu(4.1), C_PANEL, 0.05);
             FillShapeText(body, string.Join("\n", items.Skip(1).Select(i => "●  " + i)), 14.5, C_TEXT, false, "l");
@@ -687,13 +689,13 @@ public static class PptxWriter
         shapes.Add(TextBox(id + 3, Emu(left + 0.3), Emu(top + height - 0.43), Emu(Math.Min(2.5, width - 0.55)), Emu(0.24), card.Id, 10.5, C_TEXT, true));
     }
 
-    private static void Closing(List<XElement> shapes, string title, JsonElement blocks, string? logoRelId)
+    private static void Closing(List<XElement> shapes, string title, JsonElement blocks, string? logoRelId, bool customLogo)
     {
         shapes.Add(Rect(3, 0, 0, Emu(13.333), Emu(7.5), C_BG));
         shapes.Add(GhostCircle(Emu(0.35), Emu(0.35), Emu(2.9), Emu(2.9)));
         if (logoRelId is not null)
         {
-            shapes.Add(Pic(4, logoRelId, Emu(11.05), Emu(0.58), Emu(1.12), Emu(0.63), "DCC-MCP logo"));
+            shapes.Add(Pic(4, logoRelId, Emu(11.05), Emu(0.58), Emu(1.12), Emu(0.63), "DCC-MCP logo", fitFamilyLogo: !customLogo));
         }
         shapes.Add(Rect(10, Emu(0.85), Emu(1.45), Emu(0.12), Emu(4.65), C_ACCENT));
         shapes.Add(TextBox(5, Emu(1.25), Emu(2.55), Emu(10.75), Emu(1.5), title.Length > 0 ? title : "Thanks", 52, C_TEXT, true, displayFont: true));
@@ -804,15 +806,24 @@ public static class PptxWriter
         return new XElement(P + "cxnSp", nv, spPr, Style());
     }
 
-    private static XElement Pic(int id, string relId, long x, long y, long cx, long cy, string alt)
+    private static XElement Pic(int id, string relId, long x, long y, long cx, long cy, string alt, bool fitFamilyLogo = false)
     {
         var nvPicPr = new XElement(P + "nvPicPr",
             new XElement(P + "cNvPr", new XAttribute("id", id), new XAttribute("name", "Picture " + id), new XAttribute("descr", alt)),
             new XElement(P + "cNvPicPr"),
             new XElement(P + "nvPr"));
+        var fillRect = new XElement(A + "fillRect");
+        if (fitFamilyLogo)
+        {
+            // Keep the registered frame and center the 900 × 400 master without stretching.
+            // DrawingML offsets are thousandths of one percent of the destination bounds.
+            int inset = (int)Math.Round(50_000 * (1 - cx * 400.0 / (cy * 900.0)));
+            fillRect.SetAttributeValue("t", inset);
+            fillRect.SetAttributeValue("b", inset);
+        }
         var blipFill = new XElement(P + "blipFill",
             new XElement(A + "blip", new XAttribute(R + "embed", relId)),
-            new XElement(A + "stretch", new XElement(A + "fillRect")));
+            new XElement(A + "stretch", fillRect));
         var spPr = new XElement(P + "spPr",
             new XElement(A + "xfrm", new XElement(A + "off", new XAttribute("x", x), new XAttribute("y", y)), new XElement(A + "ext", new XAttribute("cx", cx), new XAttribute("cy", cy))),
             new XElement(A + "prstGeom", new XAttribute("prst", "rect"), new XElement(A + "avLst")));
@@ -856,14 +867,18 @@ public static class PptxWriter
             txBody.Add(para);
         }
     }
-    private const string C_BG = "0F141E";
-    private const string C_BG_SOFT = "171F2E";
-    private const string C_PANEL = "1E2A3D";
-    private const string C_ACCENT = "4D9DE0";
-    private const string C_ACCENT_2 = "7FC8A9";
-    private const string C_TEXT = "E8ECF2";
-    private const string C_MUTED = "9AA7BC";
-    private const string C_GHOST = "223047";
+
+    // Non-RGB role keys are resolved by ApplyTemplateStyle before serialization.
+    private const string C_BG = nameof(C_BG);
+    private const string C_BG_SOFT = nameof(C_BG_SOFT);
+    private const string C_PANEL = nameof(C_PANEL);
+    private const string C_ACCENT = nameof(C_ACCENT);
+    private const string C_ACCENT_2 = nameof(C_ACCENT_2);
+    private const string C_ON_ACCENT = nameof(C_ON_ACCENT);
+    private const string C_ON_ACCENT_2 = nameof(C_ON_ACCENT_2);
+    private const string C_TEXT = nameof(C_TEXT);
+    private const string C_MUTED = nameof(C_MUTED);
+    private const string C_GHOST = nameof(C_GHOST);
     private const string F_DISPLAY = "DCC-MCP Display";
     private const string F_BODY = "DCC-MCP Body";
 
@@ -897,6 +912,8 @@ public static class PptxWriter
             [C_PANEL] = style.Panel,
             [C_ACCENT] = style.Accent,
             [C_ACCENT_2] = style.AccentSecondary,
+            [C_ON_ACCENT] = PresentationTemplateStyle.AccentInk(style.Accent),
+            [C_ON_ACCENT_2] = PresentationTemplateStyle.AccentInk(style.AccentSecondary),
             [C_TEXT] = style.Text,
             [C_MUTED] = style.Muted,
             [C_GHOST] = style.Ghost,
