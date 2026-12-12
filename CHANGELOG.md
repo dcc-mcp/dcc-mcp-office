@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.5](https://github.com/dcc-mcp/dcc-mcp-office/compare/v0.2.4...v0.2.5) (2026-12-12)
+
+
+### Features
+
+* refresh built-in presentation branding ([7832657](https://github.com/dcc-mcp/dcc-mcp-office/commit/78326577de1d865d2417e04eba5aed475aa6783c))
+* refresh built-in presentation branding ([38932b0](https://github.com/dcc-mcp/dcc-mcp-office/commit/38932b05623fa4eb6c252abd5e67a30338cf320f))
+
+
+### Bug Fixes
+
+* validate render_after directly without a single-item loop ([5123ee5](https://github.com/dcc-mcp/dcc-mcp-office/commit/5123ee5b865f6c85cbc6c21f9b4b5a145d797dec))
+
 ## [0.2.4](https://github.com/dcc-mcp/dcc-mcp-office/compare/v0.2.3...v0.2.4) (2026-08-30)
 
 
