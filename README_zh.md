@@ -1,6 +1,24 @@
-# dcc-mcp-office
+# DCC Buddy for Office
 
-DCC-MCP 生态的 Office 通用底座：为 PowerPoint / Word / Excel / Outlook /
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/dcc-buddy-dark.svg">
+  <img src="docs/assets/brand/dcc-buddy-light.svg" width="252" alt="DCC Buddy">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/powerpoint-dark.svg">
+  <img src="docs/assets/brand/powerpoint-light.svg" width="32" alt="">
+</picture> PowerPoint ·
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/word-dark.svg">
+  <img src="docs/assets/brand/word-light.svg" width="32" alt="">
+</picture> Word ·
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/excel-dark.svg">
+  <img src="docs/assets/brand/excel-light.svg" width="32" alt="">
+</picture> Excel
+
+`dcc-mcp-office` 是 DCC-MCP 生态的 Office 通用底座，为 PowerPoint / Word / Excel / Outlook /
 Visio / Project / Access 提供任务级 MCP 能力（批量转 PDF、批量替换、从零
 生成文档、操作当前文档等）。
 

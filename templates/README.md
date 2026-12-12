@@ -107,7 +107,7 @@ for (const [canvas, ink] of [['light', 'dark'], ['dark', 'light']]) {
 
 | File | SHA-256 |
 | --- | --- |
-| `studio/system.json` | `4eabbf54ad9cc758b91e0524cc709a6cc261ec1eef07ad50be9ffad635d2aa5d` |
+| `studio/system.json` | `2e05acf368d4796cd5634239f8fa2eb8bd52fec2d365671cc9982bfc02c20766` |
 | `studio/brand/family/dcc-mcp-wordmark-light.svg` | `2723442c48e3275de73e3fcbfd59103cc1592cddebe963fe47af4d95b0ea7fd1` |
 | `studio/brand/family/dcc-mcp-wordmark-dark.svg` | `d21dd3e0d2a85cd50b347a368309bffb54909a38f5a6fe6b83d1979cc473bea1` |
 | `dotnet/Office.Automation.OpenXml/Templates/logo-dark.png` | `ddf673a1f2bfb0a7c9969f18d73b0a06675ea2e7135ecc845e7c8dadb0b959b5` |
