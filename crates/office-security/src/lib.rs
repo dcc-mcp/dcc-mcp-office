@@ -203,10 +203,11 @@ pub fn validate_policy_tightening(requested: &Value) -> Result<(), PolicyViolati
             });
         }
     }
-    for name in ["render_after"] {
-        if requested.get(name).is_some_and(|value| !value.is_boolean()) {
-            return Err(invalid(format!("policy.{name} must be a boolean")));
-        }
+    if requested
+        .get("render_after")
+        .is_some_and(|value| !value.is_boolean())
+    {
+        return Err(invalid("policy.render_after must be a boolean"));
     }
     if requested
         .get("workspace_root")
