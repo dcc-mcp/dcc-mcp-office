@@ -1,0 +1,49 @@
+{
+  "repository": "dcc-mcp/artwork",
+  "version": "0.2.0-rc.1",
+  "status": "candidate",
+  "usage": "English and Chinese README product signature and workflow icons. The existing presentation templates retain the DCC-MCP family signature.",
+  "files": [
+    {
+      "file": "docs/assets/brand/dcc-buddy-light.svg",
+      "source": "studio/brand/buddy/lockup-light.svg",
+      "sha256": "c7109a79396b1a8d65cab7b51c8e19ad40cca4fdc1624cbfb9aa9f5b91f64cd5"
+    },
+    {
+      "file": "docs/assets/brand/dcc-buddy-dark.svg",
+      "source": "studio/brand/buddy/lockup-dark.svg",
+      "sha256": "86cc1d220c0f1f1cbc4b360b56e0cc9ac4d49da9e868864b4561493d3a6e43b1"
+    },
+    {
+      "file": "docs/assets/brand/powerpoint-light.svg",
+      "source": "studio/adapters/powerpoint/icon-light.svg",
+      "sha256": "e8a6cdaa9db44ff525384698487c0ebbfebbfabb0000149d26a9df27814147f7"
+    },
+    {
+      "file": "docs/assets/brand/powerpoint-dark.svg",
+      "source": "studio/adapters/powerpoint/icon-dark.svg",
+      "sha256": "45d38e93f12964dfff7e622111725172dfcf5d1a2fef069a16f39c315706220d"
+    },
+    {
+      "file": "docs/assets/brand/word-light.svg",
+      "source": "studio/adapters/word/icon-light.svg",
+      "sha256": "5dc0617e4511662a2149f9b074adc37a2ab5306e7cac619ac758793514bc7958"
+    },
+    {
+      "file": "docs/assets/brand/word-dark.svg",
+      "source": "studio/adapters/word/icon-dark.svg",
+      "sha256": "18557d29e8c19ff11ff5199ac8278d879861982943755e72afc2f87a8f12b40e"
+    },
+    {
+      "file": "docs/assets/brand/excel-light.svg",
+      "source": "studio/adapters/excel/icon-light.svg",
+      "sha256": "552e45912daa3f08c6c8f7feea8d781fc7bd68375132dfd35265da4c282178aa"
+    },
+    {
+      "file": "docs/assets/brand/excel-dark.svg",
+      "source": "studio/adapters/excel/icon-dark.svg",
+      "sha256": "ccef91f9bf8e882318d1b9c4790ad64cdf9933a9f84f042283a8cf3c861c01f7"
+    }
+  ],
+  "revision": "93d5f7b55ddb6877c1e3857d3e64252e6b17d667"
+}

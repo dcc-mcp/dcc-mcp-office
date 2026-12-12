@@ -1,7 +1,24 @@
-# dcc-mcp-office
+# DCC Buddy for Office
 
-Office 通用底座 for the DCC-MCP ecosystem — task-level MCP capabilities over
-PowerPoint / Word / Excel / Outlook / Visio / Project / Access.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/dcc-buddy-dark.svg">
+  <img src="docs/assets/brand/dcc-buddy-light.svg" width="252" alt="DCC Buddy">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/powerpoint-dark.svg">
+  <img src="docs/assets/brand/powerpoint-light.svg" width="32" alt="">
+</picture> PowerPoint ·
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/word-dark.svg">
+  <img src="docs/assets/brand/word-light.svg" width="32" alt="">
+</picture> Word ·
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/excel-dark.svg">
+  <img src="docs/assets/brand/excel-light.svg" width="32" alt="">
+</picture> Excel
+
+`dcc-mcp-office` provides shared MCP tools for PowerPoint, Word, Excel, Outlook, Visio, Project and Access in the DCC-MCP ecosystem.
 
 This repository implements the **shared core** of the
 [DCC-MCP Office Automation Platform proposal](./docs/proposals/office-automation-platform-v1.0.md):
