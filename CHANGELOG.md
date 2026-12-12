@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.6](https://github.com/dcc-mcp/dcc-mcp-office/compare/v0.2.5...v0.2.6) (2026-12-12)
+
+
+### Features
+
+* update DCC Buddy design sources ([0021451](https://github.com/dcc-mcp/dcc-mcp-office/commit/00214516baf5f47725e48b889b79f37d93dbc451))
+
+
+### Documentation
+
+* document the official CLI install path ([#50](https://github.com/dcc-mcp/dcc-mcp-office/issues/50)) ([14b0ce1](https://github.com/dcc-mcp/dcc-mcp-office/commit/14b0ce1631cd4e6a113098fd97a2c957e022c707))
+* refresh DCC Buddy Office artwork ([2734468](https://github.com/dcc-mcp/dcc-mcp-office/commit/27344687f261e52ef94b98b7e6bf6155279c0bc1))
+* refresh DCC Buddy Office artwork ([4cf0676](https://github.com/dcc-mcp/dcc-mcp-office/commit/4cf0676718272d5346db6656d1987825c6b6195e))
+
 ## [0.2.5](https://github.com/dcc-mcp/dcc-mcp-office/compare/v0.2.4...v0.2.5) (2026-12-12)
 
 
