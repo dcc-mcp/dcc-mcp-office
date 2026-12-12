@@ -21,14 +21,14 @@
   },
   "style": {
     "colors": {
-      "background": "F7F9FC",
-      "background_soft": "EDF2F7",
+      "background": "F1F5F9",
+      "background_soft": "E6EEF6",
       "panel": "FFFFFF",
-      "accent": "2563EB",
-      "accent_secondary": "0D9488",
-      "text": "172033",
-      "muted": "5D6B82",
-      "ghost": "DCE5F2"
+      "accent": "1559BC",
+      "accent_secondary": "04725B",
+      "text": "102544",
+      "muted": "49607A",
+      "ghost": "D5DFEA"
     },
     "fonts": {
       "latin": "Aptos",

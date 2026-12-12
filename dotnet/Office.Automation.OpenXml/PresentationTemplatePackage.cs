@@ -64,7 +64,8 @@ public sealed class PresentationTemplatePackage
         IReadOnlyDictionary<string, string> layouts,
         IReadOnlyDictionary<string, string> parts,
         PresentationTemplateStyle style,
-        byte[]? logo)
+        byte[]? logo,
+        bool customLogo = false)
     {
         Uri = uri;
         Version = version;
@@ -73,6 +74,7 @@ public sealed class PresentationTemplatePackage
         _parts = parts;
         Style = style;
         Logo = logo;
+        HasCustomLogo = customLogo;
     }
 
     public string Uri { get; }
@@ -86,6 +88,8 @@ public sealed class PresentationTemplatePackage
     public PresentationTemplateStyle Style { get; }
 
     public byte[]? Logo { get; }
+
+    internal bool HasCustomLogo { get; }
 
     public string ResolveRenderer(string semanticLayout) =>
         _layouts.TryGetValue(semanticLayout, out string? renderer)
@@ -196,13 +200,19 @@ public sealed class PresentationTemplatePackage
 
         PresentationTemplateStyle style = ReadStyle(package, inherited.Style);
         string brandName = OptionalString(package, "brand_name", inherited.BrandName);
-        byte[]? logo = inherited.Logo;
+        byte[]? logo;
+        bool customLogo = false;
         if (package.TryGetProperty("media", out JsonElement media)
             && media.ValueKind == JsonValueKind.Object
             && media.TryGetProperty("logo", out JsonElement logoPath))
         {
+            customLogo = true;
             logo = ReadContainedBytes(root, logoPath.GetString()
                 ?? throw new InvalidDataException("template package media.logo must be a path string"));
+        }
+        else
+        {
+            logo = style.HasLightBackground ? ReadEmbeddedBytes("logo-dark.png") : inherited.Logo;
         }
 
         return new PresentationTemplatePackage(
@@ -212,7 +222,8 @@ public sealed class PresentationTemplatePackage
             layouts,
             parts,
             style,
-            logo);
+            logo,
+            customLogo);
     }
 
     private static IReadOnlyDictionary<string, string> ReadLayouts(JsonElement package)
@@ -423,15 +434,34 @@ public sealed record PresentationTemplateStyle(
     string LatinDisplayFont,
     string EastAsianFont)
 {
+    // Asset suffixes describe the foreground. Studio masters are named for the canvas.
+    internal bool HasLightBackground => IsLight(Background);
+
+    internal static string AccentInk(string fill) => IsLight(fill) ? "102544" : "FFFFFF";
+
+    private static bool IsLight(string rgb)
+    {
+        static double Linear(byte channel)
+        {
+            double value = channel / 255.0;
+            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
+
+        byte[] channels = Convert.FromHexString(rgb);
+        double luminance = 0.2126 * Linear(channels[0]) + 0.7152 * Linear(channels[1]) + 0.0722 * Linear(channels[2]);
+        // Equal contrast against Studio ink (#102544) and white at L = 0.218 (rounded).
+        return luminance >= 0.218;
+    }
+
     public static PresentationTemplateStyle Default { get; } = new(
-        "0F141E",
-        "171F2E",
-        "1E2A3D",
-        "4D9DE0",
-        "7FC8A9",
-        "E8ECF2",
-        "9AA7BC",
-        "223047",
+        "0D1728",
+        "20344D",
+        "142338",
+        "57D4F3",
+        "59DDB1",
+        "F1F7FC",
+        "B2C4D9",
+        "314962",
         "Aptos",
         "Aptos Display",
         "Microsoft YaHei");

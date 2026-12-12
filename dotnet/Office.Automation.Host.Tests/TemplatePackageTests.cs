@@ -23,6 +23,9 @@ public sealed class TemplatePackageTests
         try
         {
             WritePackage(packageRoot);
+            byte[] customLogo = Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+            File.WriteAllBytes(Path.Combine(packageRoot, "custom.png"), customLogo);
             using var router = new CommandRouter(
                 "powerpoint",
                 enableDesktopCom: false,
@@ -81,6 +84,11 @@ public sealed class TemplatePackageTests
             using ZipArchive archive = ZipFile.OpenRead(output);
             string theme = ReadEntry(archive, "ppt/theme/theme1.xml");
             string slide = ReadEntry(archive, "ppt/slides/slide1.xml");
+            using Stream logo = archive.GetEntry("ppt/media/logo-light.png")!.Open();
+            using var bytes = new MemoryStream();
+            logo.CopyTo(bytes);
+            Assert.Equal(customLogo, bytes.ToArray());
+            Assert.DoesNotContain("10494", slide);
             Assert.Contains("Studio Test Theme", theme, StringComparison.Ordinal);
             Assert.Contains("AA1122", slide, StringComparison.Ordinal);
             Assert.Contains("Aptos Display", slide, StringComparison.Ordinal);
@@ -136,7 +144,7 @@ public sealed class TemplatePackageTests
     }
 
     [Theory]
-    [InlineData("brand://dcc-mcp/studio-light", "F7F9FC")]
+    [InlineData("brand://dcc-mcp/studio-light", "F1F5F9")]
     [InlineData("brand://dcc-mcp/executive-violet", "F8F7FC")]
     [InlineData("brand://dcc-mcp/momentum-cobalt", "F8FAFF")]
     public void ShippedTemplatePackagesAreMaterializedFromTheRepository(
@@ -152,6 +160,49 @@ public sealed class TemplatePackageTests
         Assert.Equal("1.1.0", package.Package.Version);
         Assert.Equal(expectedBackground, package.Package.Style.Background);
         Assert.Contains("technical_architecture", package.Package.Layouts);
+    }
+
+    [Theory]
+    [InlineData("default", "0D1728", "57D4F3", "102544", "AFBC488F1710E8F2B68830EDE2FA5BFFA263ED5A0F8FF47AE47DD17FD344DE43")]
+    [InlineData("studio-light", "F1F5F9", "1559BC", "FFFFFF", "DDF673A1F2BFB0A7C9969F18D73B0A06675EA2E7135ECC845E7C8DADB0B959B5")]
+    public void StudioDeckUsesRegisteredMasterAndContrastingHeading(
+        string name, string canvas, string accent, string ink, string logoHash)
+    {
+        var template = name == "default"
+            ? PresentationTemplatePackage.EmbeddedDefault()
+            : PresentationTemplatePackage.LoadDirectory(Path.Combine(FindTemplatesDirectory(), "presentations", name));
+        string temporary = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            string ir = Path.Combine(temporary, "deck.json");
+            File.WriteAllText(ir, """
+                {"document":{"slides":[
+                  {"semantic_layout":"title_cover","title":"Studio"},
+                  {"semantic_layout":"two_columns","content_blocks":[{"type":"bullets","items":["Heading"]}]},
+                  {"semantic_layout":"closing","title":"End"}
+                ]}}
+                """);
+            string deck = Path.Combine(temporary, "deck.pptx");
+            PptxWriter.CompileDeck(ir, deck, template);
+            using ZipArchive archive = ZipFile.OpenRead(deck);
+            using Stream png = archive.GetEntry("ppt/media/logo-light.png")!.Open();
+            Assert.Equal(logoHash, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(png)));
+            foreach (int page in new[] { 1, 3 })
+            {
+                string slide = ReadEntry(archive, $"ppt/slides/slide{page}.xml");
+                Assert.Contains("DCC-MCP logo", slide);
+                Assert.Contains(canvas, slide);
+                Assert.Contains("t=\"10494\" b=\"10494\"", slide);
+            }
+            string columns = ReadEntry(archive, "ppt/slides/slide2.xml");
+            Assert.Contains(accent, columns);
+            Assert.Contains(ink, columns);
+            Assert.DoesNotContain("val=\"C_", columns);
+        }
+        finally
+        {
+            Directory.Delete(temporary, recursive: true);
+        }
     }
 
     [Fact]
@@ -215,6 +266,7 @@ public sealed class TemplatePackageTests
               "brand_name":"Studio Test",
               "layouts":{"studio_cover":"title_cover","bullets":"bullets"},
               "parts":{"theme":"theme.xml"},
+              "media":{"logo":"custom.png"},
               "style":{
                 "colors":{
                   "background":"AA1122",
