@@ -44,5 +44,6 @@
       "source": "studio/adapters/excel/icon-dark.svg",
       "sha256": "ccef91f9bf8e882318d1b9c4790ad64cdf9933a9f84f042283a8cf3c861c01f7"
     }
-  ]
+  ],
+  "revision": "93d5f7b55ddb6877c1e3857d3e64252e6b17d667"
 }
