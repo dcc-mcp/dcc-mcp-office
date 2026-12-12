@@ -18,6 +18,87 @@ Office 通用 Skill Pack。应用专属适配层放在薄的兄弟仓库中（�
 | dcc-mcp-excel | 计算、表格、图表、Graph Workbook | 方案 Phase 2；外部适配器 |
 | dcc-mcp-outlook | 草稿、日历 | 规划中的方案 Phase 3；外部适配器 |
 
+## 安装与启用
+
+请通过官方 [`dccmcp` CLI](https://github.com/dcc-mcp/dcc-mcp-cli) 安装和启用
+DCC-MCP：它是管理适配器、Skill 与宿主连接的标准控制面。旧名称
+`dcc-mcp-cli` 仅作为兼容别名保留。
+
+```bash
+# Linux 和 macOS
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+sh ./install-cli.sh
+```
+
+```powershell
+# Windows
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+& .\install-cli.ps1
+```
+
+安装后用 `dccmcp --version` 确认 CLI 安装，用 `dccmcp doctor` 检查本地就绪状态。
+`dccmcp doctor` 只报告网关与实例状态，不会启动服务，因此在全新安装后即可运行。
+`dccmcp list` 是实时清单命令：它会在需要时自动启动回环网关，但只显示已由外部
+运行时启动并注册的实例；Skill 发现本身不会启动任何 Office 进程。网关生命周期
+由 DCC-MCP 运行时负责（机器级 `dcc-mcp-server gateway` daemon，由各 DCC 后端的
+Runtime Supervisor 拉起并守护），启动与注册细节见
+[网关指南](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/docs/guide/gateway.md)。
+
+本地源码使用时，先执行 `vx run build` 构建 Host，再把生成的可执行文件解析为
+**绝对路径**后赋给 `DCC_OFFICE_HOST_EXE`。客户端定位器会用 `is_file()` 按进程
+工作目录校验该变量；一旦服务在仓库根目录之外启动，相对路径会直接失败：
+
+```powershell
+$resolvedHost = (Resolve-Path "dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe").Path
+$env:DCC_OFFICE_HOST_EXE = $resolvedHost   # Rust 客户端定位器
+$env:DCC_OFFICE_HOST = $resolvedHost       # Python 适配器客户端定位器
+```
+
+Rust 客户端读取 `DCC_OFFICE_HOST_EXE`；PowerPoint 适配器内置的 Python 客户端
+读取 `DCC_OFFICE_HOST`，之后才回退到可执行文件的 `lib` 目录与 `PATH`，它并不
+读取 `DCC_OFFICE_HOST_EXE`。请把两者设为同一个绝对路径，使本地构建的 Host
+在两条链路上都能被找到。设置这些变量只让客户端定位二进制，不会启动或注册网关。
+
+进程只在启动时继承环境变量。请在上面的赋值之后，从**同一个 PowerShell 会话**
+启动或重启适配器（或在适配器的启动环境中先设好这两个变量再启动）。已经运行的
+适配器，以及从其它 shell 启动的适配器，都看不到这些值，可能回退到 `lib`/`PATH`
+或报 `OFFICE_HOST_NOT_FOUND`。
+
+Rust crate、C# Host 与 Office Skill 都是本仓库的源码组件，并不是 `dccmcp`
+从 marketplace 安装的包。官方 marketplace 目录当前没有 Office 条目，也没有
+`office` 目标，因此 `dccmcp marketplace search --query office` 找不到可安装的包。
+`office-batch-to-pdf`、`office-global-text-replace` 与
+`office-generate-production-dashboard` 这些 Skill 位于本仓库的
+[`skills/`](./skills/README.md) 目录，并不在适配器包内。请通过安装对应的应用
+适配器来启用 Office 能力（可从目录安装的 `powerpoint` 适配器只附带它自己的
+`powerpoint-*` Skill 包）：
+
+```bash
+dccmcp dcc-types                          # powerpoint / word / excel 可从目录安装
+dccmcp install --dcc-type powerpoint      # 先审阅安装计划，确认后加 -x 执行
+dccmcp lint skills --warnings-as-errors   # 校验本仓库本地 SKILL.md 包
+```
+
+在同一个 PowerShell 会话中启动已安装的适配器，使其继承上面设置的 Host 变量。
+启动器会把自带的 Skill 包与 Python 运行时挂载到官方 `dcc-mcp-server`，由后者
+注册 `powerpoint` 实例；使用工具期间请保持该进程运行：
+
+```powershell
+dcc-mcp-powerpoint serve
+```
+
+适配器启动并注册后，刷新其 Skill 列表：
+
+```bash
+dccmcp reload-skills --dcc-type powerpoint
+```
+
+marketplace 仅用于可选的社区扩展。当上游发布真正的 Office 包后，先用
+`dccmcp marketplace search --dcc powerpoint` 确认确切包名，再执行
+`dccmcp marketplace inspect <package_name>` 与
+`dccmcp marketplace install <package_name> --dcc powerpoint`。宿主配置详见
+[`docs/operations.md`](./docs/operations.md)。
+
 ## 可执行 Showcase 展廊
 
 ![dcc-mcp-office 将受治理的结构化输入转换为可编辑的 PowerPoint、Word、Excel 与经过验证的 PDF 证据](./docs/images/office-suite-showcase.webp)

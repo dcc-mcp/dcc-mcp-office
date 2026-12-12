@@ -23,6 +23,99 @@ These status vocabularies describe different dimensions. See the
 [delivery vocabulary crosswalk](./docs/README.md#delivery-vocabulary) before
 comparing proposal phases, repository milestones, or tool priorities.
 
+## Install and enable
+
+Install the official [`dccmcp` CLI](https://github.com/dcc-mcp/dcc-mcp-cli),
+which is the standard control plane for DCC-MCP adapters, skills and host
+connections. The legacy `dcc-mcp-cli` executable name remains available only
+as a compatibility alias.
+
+```bash
+# Linux and macOS
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+sh ./install-cli.sh
+```
+
+```powershell
+# Windows
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+& .\install-cli.ps1
+```
+
+Verify the CLI installation with `dccmcp --version` and check local readiness
+with `dccmcp doctor`. `dccmcp doctor` reports gateway and instance status
+without starting services, so it works on a fresh installation. `dccmcp list`
+is a live inventory command: it auto-starts a loopback gateway when needed, but
+only lists instances that an external runtime has already started and
+registered. Discovery never launches an Office process. The gateway lifecycle
+owner is the DCC-MCP runtime (the machine-wide `dcc-mcp-server gateway`
+daemon, brought up and watched by each DCC backend's Runtime Supervisor); see
+the [gateway guide](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/docs/guide/gateway.md)
+for startup and registration.
+
+For a local checkout, build the Host with `vx run build`, then resolve the
+built executable to an **absolute** path before assigning it. The client's
+locator checks `DCC_OFFICE_HOST_EXE` with `is_file()` against the process
+working directory, so a relative path fails closed once the server starts
+outside the checkout:
+
+```powershell
+$resolvedHost = (Resolve-Path "dotnet/Office.Automation.Host/bin/Debug/net8.0-windows/dcc-office-host.exe").Path
+$env:DCC_OFFICE_HOST_EXE = $resolvedHost   # Rust office-client locator
+$env:DCC_OFFICE_HOST = $resolvedHost       # Python adapter client locator
+```
+
+The Rust client reads `DCC_OFFICE_HOST_EXE`. The Python client shipped in the
+PowerPoint adapter reads `DCC_OFFICE_HOST`, then the executable's `lib`
+directory, then `PATH`; it does not read `DCC_OFFICE_HOST_EXE`. Set both to the
+same absolute path so a locally built Host is found in either flow. Setting
+these variables only points the clients at the binary; it does not start or
+register a gateway.
+
+A process inherits environment variables only at startup. Start or restart the
+adapter from this same PowerShell session after the assignments above (or set
+both variables in the adapter's launch environment before starting it). An
+adapter that is already running, or one started from another shell, will not
+see these values and may fall back to `lib`/`PATH` or fail with
+`OFFICE_HOST_NOT_FOUND`.
+
+The Rust crates, C# Host and Office skills are source-level components of this
+repository, not packages that `dccmcp` installs from the marketplace. The
+official marketplace catalog currently has no Office entry and no `office`
+target, so `dccmcp marketplace search --query office` yields no installable
+package. The `office-batch-to-pdf`, `office-global-text-replace` and
+`office-generate-production-dashboard` skills live in this repository's
+[`skills/`](./skills/README.md) directory, not in the adapter package. Enable
+Office capabilities by installing the matching application adapter (a
+catalog-installable adapter such as `powerpoint` ships its own `powerpoint-*`
+skill packs):
+
+```bash
+dccmcp dcc-types                          # powerpoint / word / excel are catalog-installable
+dccmcp install --dcc-type powerpoint      # review the plan; add -x to execute with consent
+dccmcp lint skills --warnings-as-errors   # validate this checkout's local SKILL.md packages
+```
+
+Start the installed adapter from this same PowerShell session so it inherits
+the Host variables above. The launcher binds its bundled skill packs and Python
+runtime to the official `dcc-mcp-server`, which registers the `powerpoint`
+instance; keep the process running while tools are in use:
+
+```powershell
+dcc-mcp-powerpoint serve
+```
+
+Once the adapter is live and registered, refresh its skill list:
+
+```bash
+dccmcp reload-skills --dcc-type powerpoint
+```
+
+The marketplace is for optional community extensions only. When a real Office
+package is published, confirm its exact name with `dccmcp marketplace search --dcc powerpoint`, then `dccmcp marketplace inspect <package_name>` and
+`dccmcp marketplace install <package_name> --dcc powerpoint`. See
+[`docs/operations.md`](./docs/operations.md) for host configuration.
+
 ## Executable showcase gallery
 
 ![dcc-mcp-office turns governed structured inputs into editable PowerPoint, Word and Excel artifacts plus verified PDF evidence](./docs/images/office-suite-showcase.webp)
