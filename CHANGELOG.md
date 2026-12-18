@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.7](https://github.com/dcc-mcp/dcc-mcp-office/compare/v0.2.6...v0.2.7) (2026-12-18)
+
+
+### Documentation
+
+* correct Office distribution and Graph status ([30cf4ed](https://github.com/dcc-mcp/dcc-mcp-office/commit/30cf4ed9dafb8755b14a206c651977513d199080))
+* correct Office distribution and Graph status ([513a04d](https://github.com/dcc-mcp/dcc-mcp-office/commit/513a04d82480c10274352a49f425b276b890fa9b))
+
 ## [0.2.6](https://github.com/dcc-mcp/dcc-mcp-office/compare/v0.2.5...v0.2.6) (2026-12-12)
 
 
