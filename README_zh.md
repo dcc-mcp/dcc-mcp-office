@@ -146,9 +146,9 @@ Deck 流水线、跨 Office 批量转 PDF、带确认门禁与检查点的全局
 
 ## 快速开始
 
-C# 开发使用 [vx](https://github.com/loonghao/vx)（通用版本执行器）：`vx.toml`
+C# 开发使用 [vx](https://github.com/vx-org/vx)（通用版本执行器）：`vx.toml`
 锁定 .NET 8 LTS SDK，`vx.lock` 保证可复现安装。CI 通过官方
-[`loonghao/vx`](https://github.com/loonghao/vx) GitHub Action 使用同一套工具链。
+[`vx-org/vx`](https://github.com/vx-org/vx) GitHub Action 使用同一套工具链。
 
 ```bash
 cargo test
@@ -159,7 +159,7 @@ vx run self-test    # 宿主自检（编译 + 检查往返，无需安装 Office
 
 ## CI / CD
 
-- `ci.yml` — Rust 质量门禁 + 技能 lint + C# 宿主构建自检（Windows，走 `loonghao/vx`）。
+- `ci.yml` — Rust 质量门禁 + 技能 lint + C# 宿主构建自检（Windows，走 `vx-org/vx`）。
 - `publish-host.yml` — 每次 dotnet 变更发布单文件 `dcc-office-host.exe` 制品。
 - `release.yml` — release-please 自动发版：合并发版 PR 后自动打 tag，用 vx
   工具链构建宿主并挂载 `dcc-office-host.exe` 到 GitHub Release。
