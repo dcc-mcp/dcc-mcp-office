@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.8](https://github.com/dcc-mcp/dcc-mcp-office/compare/v0.2.7...v0.2.8) (2026-12-20)
+
+
+### Documentation
+
+* **readme:** update stale loonghao/vx references to vx-org/vx ([#56](https://github.com/dcc-mcp/dcc-mcp-office/issues/56)) ([5b4a629](https://github.com/dcc-mcp/dcc-mcp-office/commit/5b4a62975a17b838f79f933309d9e4cf6ea0a439))
+
 ## [0.2.7](https://github.com/dcc-mcp/dcc-mcp-office/compare/v0.2.6...v0.2.7) (2026-12-18)
 
 
