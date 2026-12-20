@@ -221,10 +221,10 @@ empty PowerPoint window. See [`docs/operations.md`](./docs/operations.md).
 
 ## Quickstart
 
-C# development uses [vx](https://github.com/loonghao/vx) (universal version
+C# development uses [vx](https://github.com/vx-org/vx) (universal version
 executor): `vx.toml` pins the .NET 8 LTS SDK and `vx.lock` makes installs
 reproducible. CI installs the same toolchain through the official
-[`loonghao/vx`](https://github.com/loonghao/vx) GitHub Action.
+[`vx-org/vx`](https://github.com/vx-org/vx) GitHub Action.
 The Rust workspace requires Rust 1.88 or newer (the official MCP SDK's MSRV),
 and CI checks both that minimum and current stable.
 
@@ -256,7 +256,7 @@ dotnet build dotnet/Office.Automation.Host
 ## CI / CD
 
 - `.github/workflows/ci.yml` — Rust fmt/clippy/test, skill lint + dashboard
-  e2e, and the C# host build/self-test (Windows, via `loonghao/vx`).
+  e2e, and the C# host build/self-test (Windows, via `vx-org/vx`).
 - `.github/workflows/publish-host.yml` — builds the complete Host bundle as a
   short-lived verification artifact, including the reference MCP server, on
   every distribution-related change.
